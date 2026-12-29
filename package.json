@@ -1,0 +1,27 @@
+{
+  "name": "openccu-matter",
+  "version": "0.1.0-alpha.1",
+  "description": "Experimental local Matter controller for OpenCCU on CCU3 (via CCU-Jack)",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/src/main.js",
+    "simulate": "node dist/src/main.js --simulate",
+    "check": "node dist/src/check-runtime.js"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@matter/main": "0.18.2",
+    "mqtt": "5.18.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "aedes": "0.51.3",
+    "typescript": "5.9.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

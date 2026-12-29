@@ -1,0 +1,55 @@
+#!/bin/sh
+set -eu
+umask 022
+NAME=openccu-matter
+SRC="$PWD/$NAME"
+BASE=/usr/local/addons
+APP="$BASE/$NAME"
+CONF=/usr/local/etc/config/$NAME
+RC=/usr/local/etc/config/rc.d/$NAME
+NEW="$BASE/.$NAME.new.$$"
+BACKUP="$BASE/.$NAME.old.$$"
+[ "${1:-}" = HM-RASPBERRYMATIC ] || { echo "OpenCCU only"; exit 13; }
+[ -f "$SRC/architecture" ] || exit 13
+case "$(cat "$SRC/architecture"):$(uname -m)" in
+  armv7l:armv7l|arm64:aarch64|arm64:arm64) ;;
+  *) echo "CPU architecture mismatch"; exit 13;;
+esac
+[ -x "$SRC/bin/node" ] || exit 13
+# Run the actual bundled target runtime before changing anything.
+"$SRC/bin/node" "$SRC/runtime/dist/src/check-runtime.js" || exit 13
+mkdir -p "$BASE" "$(dirname "$RC")" "$CONF"
+chmod 700 "$CONF"
+[ -f "$CONF/settings.env" ] || cp "$SRC/settings.env.default" "$CONF/settings.env"
+chmod 600 "$CONF/settings.env"
+WAS_RUNNING=0
+if [ -e "$RC" ]; then
+  "$RC" status && WAS_RUNNING=1
+fi
+# Stage before stopping the service; restore the old program tree if moving fails.
+trap 'rm -rf "$NEW"' EXIT
+cp -a "$SRC" "$NEW"
+if [ "$WAS_RUNNING" -eq 1 ]; then "$RC" stop || exit 1; fi
+if [ -d "$APP" ]; then mv "$APP" "$BACKUP"; fi
+if ! mv "$NEW" "$APP"; then
+  [ ! -d "$BACKUP" ] || mv "$BACKUP" "$APP"
+  [ "$WAS_RUNNING" -eq 0 ] || "$RC" start || true
+  exit 1
+fi
+if ! ln -sfn "$APP/service.sh" "$RC"; then
+  rm -rf "$APP"
+  [ ! -d "$BACKUP" ] || mv "$BACKUP" "$APP"
+  [ "$WAS_RUNNING" -eq 0 ] || "$RC" start || true
+  exit 1
+fi
+if [ "$WAS_RUNNING" -eq 1 ]; then
+  if ! "$RC" start; then
+    "$RC" stop || exit 1
+    if [ -d "$BACKUP" ]; then rm -rf "$APP"; mv "$BACKUP" "$APP"; "$RC" start || true; fi
+    exit 1
+  fi
+fi
+[ ! -d "$BACKUP" ] || rm -rf "$BACKUP"
+sync
+# No reboot needed: first installation intentionally disabled.
+exit 0

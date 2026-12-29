@@ -1,0 +1,8 @@
+node_modules/
+dist/
+artifacts/
+data/
+.env
+*.log
+*.tar.gz
+*.zip

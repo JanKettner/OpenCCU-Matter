@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenCCU-Matter</title><link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>OpenCCU-Matter</h1><p>Lokaler Matter-Controller · Alpha</p></div>
+  <span id="status" role="status">Nicht verbunden</span>
+</header>
+<section id="login">
+  <h2>Controller verbinden</h2>
+  <p>Der Zugriff erfolgt lokal oder über einen SSH-Tunnel. Das Token steht in der Datei <code>api-token</code>.</p>
+  <form id="login-form"><label>API-Token<input id="token" type="password" autocomplete="off" required></label><button>Verbinden</button></form>
+</section>
+<div id="dashboard" hidden>
+  <section class="summary"><div><span>Endpunkte</span><strong id="count">0</strong></div><div><span>Erreichbar</span><strong id="online">0</strong></div><div><span>CCU-Jack / MQTT</span><strong id="mqtt">–</strong></div></section>
+  <section id="simulation" hidden class="notice">Simulation aktiv: Keine echten Matter-Geräte werden gesteuert.</section>
+  <section>
+    <h2>Gerät hinzufügen</h2>
+    <form id="pair-form"><label>Matter-Einrichtungscode<input id="pair-code" type="password" placeholder="MT:… oder numerischer Code" autocomplete="off" required></label><button id="pair-button">Anmelden</button></form>
+    <p>Das Gerät muss sich im Commissioning-Modus befinden und bereits über IP im Netz erreichbar sein.</p>
+  </section>
+  <section>
+    <div class="section-title"><h2>Schaltbare Endpunkte</h2><button id="refresh" class="secondary">Aktualisieren</button></div>
+    <div id="devices"></div>
+  </section>
+  <button class="secondary" id="logout">Token verwerfen</button>
+</div>
+<p id="message" role="alert"></p>
+</main>
+</body>
+</html>
